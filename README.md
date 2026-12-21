@@ -82,6 +82,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** �
 | `_headers` | Security headers (below) |
 | `robots.txt` | `Disallow: /`, plus `noindex`: personal tool, nothing to index |
 | `tests/core.test.mjs` | `node --test` suite |
+| `functions/`, `_routes.json`, `destaque.css`, `tests/destaque.test.mjs` | Album launch notice (last section) |
 
 **CSP:** `script-src 'self'; style-src 'self'; connect-src 'self' https://economia.awesomeapi.com.br; img-src 'self' data: https://icons.duckduckgo.com; font-src 'self'`, plus `Referrer-Policy: no-referrer`. Every value written into the page is HTML-escaped (a crafted import can't inject markup), and there are no inline handlers.
 
@@ -109,7 +110,7 @@ CI (`.github/workflows/checks.yml`):
 
 ## Album launch notice (from fotos)
 
-When fotos.lucafchala.com launches an album with **"Destaque máximo no site"** on, this page shows a blue card at the top of its column ("TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar — Ver o álbum →"). Until then nothing changes.
+When fotos.lucafchala.com launches an album with **"Destaque máximo no site"** on, this page shows a blue card at the top of its column ("TURMA 2026 · COLÉGIO SANTA CRUZ **Entre Nós** · o álbum está no ar — Ver o álbum →"). As of 2026-12-21 it is on; once it is switched off in fotos' dashboard, the page goes back to normal.
 
 - **Server-side, no script on the page.** The CSP is `script-src 'self'; style-src 'self'`, and the subscription data in `localStorage` shouldn't be reachable by a script from another origin. `functions/_middleware.js` (only for `/`, see `_routes.json`) asks `https://fotos.lucafchala.com/api/destaque`, and if there's a launched album it inserts the strip right after `<body>` and `<link rel="stylesheet" href="/destaque.css">` in `<head>`. The CSP is unchanged.
 - **fotos' answer is foreign data:** only the title, the label and an `https:` link to a known album host (`HOSTS_DE_ALBUM`: `fotos.lucafchala.com`, `entrenos2026.com`) pass, all HTML-escaped. fotos down, slow (2 s) or answering junk → the page is served untouched.
