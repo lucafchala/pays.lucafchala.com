@@ -18,6 +18,7 @@
             prev_month: 'Mês anterior', next_month: 'Próximo mês', nothing_upcoming: 'Nada nos próximos 30 dias.', empty: 'Nenhuma assinatura ainda — adicione a primeira acima.', no_match: 'Nada encontrado.',
             f_name: 'Nome', f_domain: 'Site (para o ícone)', f_price: 'Valor', f_currency: 'Moeda', f_cycle: 'Ciclo', f_renews: 'Próxima cobrança', f_status: 'Situação', f_tags: 'Tags (separadas por vírgula)', f_notes: 'Notas',
             c_monthly: 'mensal', c_yearly: 'anual', c_weekly: 'semanal', s_active: 'ativa', s_paused: 'pausada', s_cancelled: 'cancelada',
+            new_sub: '+ nova assinatura', added: 'Adicionada:', saved: 'Salva:', save_fail: 'O navegador não deixou gravar. Exporte o JSON antes de fechar a página.',
             add: 'adicionar', save: 'salvar', cancel: 'cancelar', edit: 'editar', del: 'remover', pause: 'pausar', resume: 'reativar', undo: 'desfazer',
             filter_label: 'Filtrar', filter_ph: 'filtrar por nome, tag, nota…', sort_label: 'Ordenar', sort_next: 'próxima cobrança', sort_cost: 'custo mensal', sort_name: 'nome',
             export_enc: 'exportar backup criptografado', enc_title: 'Backup criptografado',
@@ -42,6 +43,7 @@
             prev_month: 'Previous month', next_month: 'Next month', nothing_upcoming: 'Nothing in the next 30 days.', empty: 'No subscriptions yet — add the first one above.', no_match: 'Nothing found.',
             f_name: 'Name', f_domain: 'Website (for the icon)', f_price: 'Price', f_currency: 'Currency', f_cycle: 'Cycle', f_renews: 'Next charge', f_status: 'Status', f_tags: 'Tags (comma separated)', f_notes: 'Notes',
             c_monthly: 'monthly', c_yearly: 'yearly', c_weekly: 'weekly', s_active: 'active', s_paused: 'paused', s_cancelled: 'cancelled',
+            new_sub: '+ new subscription', added: 'Added:', saved: 'Saved:', save_fail: 'The browser refused to save. Export the JSON before closing this page.',
             add: 'add', save: 'save', cancel: 'cancel', edit: 'edit', del: 'remove', pause: 'pause', resume: 'resume', undo: 'undo',
             filter_label: 'Filter', filter_ph: 'filter by name, tag, note…', sort_label: 'Sort', sort_next: 'next charge', sort_cost: 'monthly cost', sort_name: 'name',
             export_enc: 'export encrypted backup', enc_title: 'Encrypted backup',
@@ -85,7 +87,12 @@
     var rates = FALLBACK_RATES, ratesAt = null, ratesDate = null, ratesSource = 'fallback';
     var calCursor = (function () { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1 }; })();
 
-    function persist() { store.set(KEY, JSON.stringify(subs)); }
+    // Cota cheia ou armazenamento bloqueado: sem aviso, a pessoa perderia tudo ao fechar.
+    function persist() {
+        var ok = store.set(KEY, JSON.stringify(subs));
+        if (!ok) toast(t('save_fail'), { label: t('export_now'), run: exportJSON });
+        return ok;
+    }
 
     /* ── Formatting ── */
     function locale() { return P.lang === 'pt' ? 'pt-BR' : 'en-US'; }
@@ -205,7 +212,9 @@
     function renderCalendar(today) {
         var y = calCursor.y, m = calCursor.m, days = C.daysIn(y, m);
         var first = C.iso(y, m, 1), last = C.iso(y, m, days);
-        $('cal-title').textContent = new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+        // Só a primeira letra: "Dezembro de 2026", não "Dezembro De 2026".
+        var month = new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+        $('cal-title').textContent = month.charAt(0).toUpperCase() + month.slice(1);
         var byDay = {};
         active().forEach(function (s) { C.occurrences(s, first, last).forEach(function (d) { (byDay[d] = byDay[d] || []).push(s); }); });
         var grid = $('calendar-grid');
@@ -240,6 +249,7 @@
         var list = active(), total = list.reduce(function (sum, s) { return sum + monthlyBRL(s); }, 0);
         var box = $('breakdown');
         box.replaceChildren();
+        $('breakdown-rule').hidden = !list.length;
         if (!list.length) return;
         var byTag = {}, byCur = {};
         list.forEach(function (s) {
@@ -306,6 +316,7 @@
 
     function render() {
         var today = C.todayISO();
+        document.body.classList.toggle('no-subs', !subs.length);
         renderRates(); renderDashboard(today); renderUpcoming(today); renderCalendar(today); renderBreakdown(); renderList(today); renderBackupNag();
     }
 
@@ -346,9 +357,10 @@
             renews: renews, day: prev && prev.renews === renews ? prev.day : undefined, status: $('sub-status').value, tags: $('sub-tags').value, notes: $('sub-notes').value
         });
         if (prev) { rec = C.withPriceHistory(prev, rec, C.todayISO()); subs[subs.indexOf(prev)] = rec; } else subs.push(rec);
-        persist();
+        var ok = persist();
         fillForm(null);
         render();
+        if (ok) toast(t(prev ? 'saved' : 'added') + ' ' + rec.name);
         if (prev) $('subs-list').scrollIntoView({ block: 'start' });
     }
 
@@ -467,6 +479,7 @@
         switch (b.getAttribute('data-action')) {
             case 'edit': fillForm(s); $('sub-form').scrollIntoView({ block: 'start' }); $('sub-name').focus(); break;
             case 'cancel-edit': fillForm(null); break;
+            case 'new': e.preventDefault(); if ($('sub-id').value) fillForm(null); $('form-rule').scrollIntoView({ block: 'start' }); $('sub-name').focus({ preventScroll: true }); break;
             case 'toggle': s.status = s.status === 'active' ? 'paused' : 'active'; persist(); render(); break;
             case 'delete': {
                 var idx = subs.indexOf(s);
