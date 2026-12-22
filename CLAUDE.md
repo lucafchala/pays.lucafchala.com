@@ -9,6 +9,7 @@ Client-side subscription tracker. No backend; data lives in the browser's `local
 - **`dialog()`** ignores a `close` event that arrives while it's open again (chained dialogs). Keep that guard.
 - **Dates are `YYYY-MM-DD` strings in local time.** Use the helpers in `core.js` (`occurrences`, `nextOccurrence`, `nextMonthDay`, `prevMonthDay`, `addDays`, `daysIn`). `day` is the intended day of the month; `renews` is a known charge date; no occurrence is generated before `renews`.
 - **`.ics` output must stay RFC 5545-valid:** CRLF, 75-octet folding, escaping, `UID` + `DTSTAMP`, `VALARM`. The tests cover it — run them after touching `toICS`.
+- **Exchange rates have two sources:** AwesomeAPI, then Frankfurter (ECB) only when the first fails. Each host must be in `connect-src` (`_headers`), or that source fails silently and the page keeps the saved rate. Frankfurter's rate is daily, so the page shows the quote's date, never the time it was fetched.
 - **CSP is `script-src 'self'; style-src 'self'`:**
   - no inline scripts, no `on*=`, and no `style="…"` in HTML or in markup built by `innerHTML` — set styles through `element.style` (CSSOM is allowed);
   - escape every interpolated value with `esc()`;

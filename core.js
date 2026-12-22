@@ -225,6 +225,21 @@
     }
     function toBRL(amount, currency, rates) { return currency === 'BRL' ? amount : amount * (rates[currency] || 0); }
 
+    /* ── Exchange rates: API answer → {USD, EUR, date} in BRL, or null when unusable ── */
+    function validRates(usd, eur, date) {
+        return usd > 0 && usd < 100 && eur > 0 && eur < 100 ? { USD: usd, EUR: eur, date: date } : null;
+    }
+    function parseAwesome(d) {
+        return validRates(parseFloat(d && d.USDBRL && d.USDBRL.ask), parseFloat(d && d.EURBRL && d.EURBRL.ask), null);
+    }
+    /* The ECB publishes once per business day, so the quote's own date is
+       required: without it the page couldn't say how old the rate is. */
+    function parseFrankfurter(d) {
+        var r = d && d.base === 'USD' && d.amount === 1 && d.rates;
+        if (!r || !isISO(d.date)) return null;
+        return validRates(parseFloat(r.BRL), parseFloat(r.BRL) / parseFloat(r.EUR), d.date);
+    }
+
     /* ── iCalendar (RFC 5545) ── */
     function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
     /* Lines are folded at 75 octets (not characters), never splitting a
@@ -287,7 +302,7 @@
         iso: iso, parse: parse, isISO: isISO, daysIn: daysIn, todayISO: todayISO, addDays: addDays, addMonths: addMonths,
         nextMonthDay: nextMonthDay, prevMonthDay: prevMonthDay, occurrences: occurrences, nextOccurrence: nextOccurrence,
         normalize: normalize, parseImport: parseImport, cleanDomain: cleanDomain, cleanTags: cleanTags, tagList: tagList,
-        monthlyValue: monthlyValue, toBRL: toBRL, toICS: toICS, fold: fold, icsEscape: icsEscape, rrule: rrule,
+        monthlyValue: monthlyValue, toBRL: toBRL, parseAwesome: parseAwesome, parseFrankfurter: parseFrankfurter, toICS: toICS, fold: fold, icsEscape: icsEscape, rrule: rrule,
         withPriceHistory: withPriceHistory, isEncryptedBackup: isEncryptedBackup, encryptBackup: encryptBackup, decryptBackup: decryptBackup
     };
 })(typeof window !== 'undefined' ? window : globalThis);
