@@ -45,11 +45,15 @@
             <div class="card"><span class="label" data-i18n="next">Próxima renovação</span><span class="value small" id="next-renewal">—</span></div>
         </section>
 
-        <div class="rule" data-i18n="upcoming_rule">PRÓXIMOS 30 DIAS</div>
-        <ul class="upcoming" id="upcoming"></ul>
+        <!-- .needs-subs: fora da tela enquanto a lista está vazia, para o formulário
+             vir logo depois do resumo. O atalho pula o calendário quando não está. -->
+        <p class="new-sub needs-subs"><a class="act-btn ok" href="#form-rule" data-action="new" data-i18n="new_sub">+ nova assinatura</a></p>
 
-        <div class="rule" data-i18n="calendar_rule">CALENDÁRIO</div>
-        <section class="calendar" aria-labelledby="cal-title">
+        <div class="rule needs-subs" data-i18n="upcoming_rule">PRÓXIMOS 30 DIAS</div>
+        <ul class="upcoming needs-subs" id="upcoming"></ul>
+
+        <div class="rule needs-subs" data-i18n="calendar_rule">CALENDÁRIO</div>
+        <section class="calendar needs-subs" aria-labelledby="cal-title">
             <div class="cal-head">
                 <button class="act-btn" type="button" data-action="cal-prev" data-i18n-attr="aria-label:prev_month" aria-label="Mês anterior">←</button>
                 <h2 class="cal-title" id="cal-title"></h2>
@@ -58,7 +62,7 @@
             <div class="cal-grid" id="calendar-grid" role="list" aria-labelledby="cal-title"></div>
         </section>
 
-        <div class="rule" data-i18n="breakdown_rule">POR CATEGORIA</div>
+        <div class="rule" id="breakdown-rule" data-i18n="breakdown_rule">POR CATEGORIA</div>
         <section class="breakdown" id="breakdown" aria-live="polite"></section>
 
         <div class="rule" id="form-rule" data-i18n="add_rule">NOVA ASSINATURA</div>
@@ -84,7 +88,7 @@
         </section>
 
         <div class="rule" data-i18n="list_rule">ASSINATURAS</div>
-        <section class="list-tools">
+        <section class="list-tools needs-subs">
             <label class="sr-only" for="q" data-i18n="filter_label">Filtrar</label>
             <input type="search" id="q" class="search" data-i18n-attr="placeholder:filter_ph" placeholder="filtrar por nome, tag, nota…" autocomplete="off">
             <label class="sr-only" for="sort" data-i18n="sort_label">Ordenar</label>

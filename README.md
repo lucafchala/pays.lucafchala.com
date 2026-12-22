@@ -14,6 +14,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 - **Next 30 days:** every upcoming charge, in date order, with "in N days".
 - **Calendar:** a real month view (weekday-aligned, today highlighted, previous/next month). Each day shows up to two monograms plus "+N"; the day's label lists every charge.
 - **By category:** monthly cost per tag with bars and percentages, plus totals per currency.
+- **Empty and full:** with nothing saved, the next 30 days, the calendar, the categories and the filter stay hidden (`.needs-subs`), so the form comes right after the totals. With data, a “+ nova assinatura” button under the totals jumps to the form.
 - **Add / edit:** name, website (for the icon), price, currency (BRL, USD, EUR), cycle (monthly, yearly, weekly), next charge date, status (active, paused, cancelled), tags, notes. Paused and cancelled plans stay listed but leave the totals, calendar and `.ics`.
 - **Billing days:**
   - a plan billed on the 31st bills on the last day of shorter months;
@@ -36,6 +37,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 - **Safety net:**
   - asks the browser for persistent storage;
   - nags for a backup when there's data and no export in 30 days;
+  - says so when the browser refuses to save (quota full, storage blocked), instead of losing the data on close;
   - keeps corrupt stored data aside instead of crashing;
   - picks up changes made in another tab (`storage` event) instead of overwriting them.
 - PT/EN and dark/light, shared with every `*.lucafchala.com` site.
