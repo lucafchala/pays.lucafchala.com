@@ -10,7 +10,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 
 ## Features
 
-- **Totals in BRL:** monthly and yearly totals, active count, and the next renewal. USD and EUR prices are converted at the live rate from [AwesomeAPI](https://economia.awesomeapi.com.br). The page renders immediately with the last saved rate (or a default when offline) and shows where the rate came from and when. A rate less than an hour old is reused instead of asking again: AwesomeAPI limits anonymous requests per IP.
+- **Totals in BRL:** monthly and yearly totals, active count, and the next renewal. USD and EUR prices are converted at the live rate from [AwesomeAPI](https://economia.awesomeapi.com.br). The page renders immediately with the last saved rate (or a default when offline) and shows where the rate came from and when. A rate less than an hour old is reused instead of asking again: AwesomeAPI limits anonymous requests per IP. When AwesomeAPI fails (over quota, down, slower than 6 s, or a bad answer), and only then, the page asks [Frankfurter](https://frankfurter.dev) for its daily reference rate; the line then shows that quote's date instead of a time.
 - **Next 30 days:** every upcoming charge, in date order, with "in N days".
 - **Calendar:** a real month view (weekday-aligned, today highlighted, previous/next month). Each day shows up to two monograms plus "+N"; the day's label lists every charge.
 - **By category:** monthly cost per tag with bars and percentages, plus totals per currency.
@@ -67,14 +67,14 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** �
 | `status` | `active` \| `paused` \| `cancelled` (added in v2) |
 | `priceHistory` | Optional, only present once a price changed: `[{ date, price, currency }]`, each a price in effect **until** `date` (max 50) |
 
-**Migration:** v1 records (no `renews`, price sometimes a string) are upgraded when loaded. `renews` becomes the most recent charge on `day`, so this month's bill still shows. Other keys: `subsRates` (last good exchange rates), `subsLastExport`, `subsBackup` (data before the last "replace all" import), `theme` / `lang`.
+**Migration:** v1 records (no `renews`, price sometimes a string) are upgraded when loaded. `renews` becomes the most recent charge on `day`, so this month's bill still shows. Other keys: `subsRates` (last good exchange rates, with the quote's date when it is a daily one), `subsLastExport`, `subsBackup` (data before the last "replace all" import), `theme` / `lang`.
 
 ## Architecture
 
 | File | Role |
 |---|---|
 | `index.html` | Markup only |
-| `core.js` | Pure logic — dates and recurrences, normalisation/migration, import parsing, money, `.ics` — no DOM; unit-tested under Node |
+| `core.js` | Pure logic — dates and recurrences, normalisation/migration, import parsing, money, exchange-rate answers, `.ics` — no DOM; unit-tested under Node |
 | `app.js` | UI: rendering, form, dialogs, toasts, rates, import/export |
 | `theme.js` | Theme + language bootstrap shared across the ecosystem (`lf_theme` / `lf_lang` cookies) |
 | `style.css` | Styles (no inline styles anywhere) |
@@ -84,7 +84,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** �
 | `tests/core.test.mjs` | `node --test` suite |
 | `functions/`, `_routes.json`, `destaque.css`, `tests/destaque.test.mjs` | Album launch notice (last section) |
 
-**CSP:** `script-src 'self'; style-src 'self'; connect-src 'self' https://economia.awesomeapi.com.br; img-src 'self' data: https://icons.duckduckgo.com; font-src 'self'`, plus `Referrer-Policy: no-referrer`. Every value written into the page is HTML-escaped (a crafted import can't inject markup), and there are no inline handlers.
+**CSP:** `script-src 'self'; style-src 'self'; connect-src 'self' https://economia.awesomeapi.com.br https://api.frankfurter.dev; img-src 'self' data: https://icons.duckduckgo.com; font-src 'self'`, plus `Referrer-Policy: no-referrer`. Every value written into the page is HTML-escaped (a crafted import can't inject markup), and there are no inline handlers.
 
 ## Decisions
 

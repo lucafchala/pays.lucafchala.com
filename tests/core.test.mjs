@@ -129,3 +129,24 @@ test('imported junk in name/notes is dropped, not turned into "[object Object]"'
   assert.equal(n.name, '42');
   assert.equal(n.notes, 'ok');
 });
+
+test('AwesomeAPI answer: ask prices as numbers, anything unusable is null', () => {
+  const ok = { USDBRL: { ask: '5.6812' }, EURBRL: { ask: '6.0791' } };
+  assert.deepEqual(plain(C.parseAwesome(ok)), { USD: 5.6812, EUR: 6.0791, date: null });
+  const quota = { status: 429, code: 'QuotaExceeded', message: 'Quota exceeded.' };
+  for (const bad of [null, undefined, '', [], {}, quota, { USDBRL: ok.USDBRL }, { ...ok, EURBRL: { ask: 'x' } }, { ...ok, USDBRL: { ask: '0' } }, { ...ok, USDBRL: { ask: '-5' } }, { ...ok, EURBRL: { ask: '100' } }]) {
+    assert.equal(C.parseAwesome(bad), null, JSON.stringify(bad));
+  }
+});
+
+test('Frankfurter answer: EUR/BRL is the cross rate, and the older quote date is kept', () => {
+  const q = (quote, rate, o = {}) => ({ date: '2026-12-22', base: 'USD', quote, rate, ...o });
+  const r = C.parseFrankfurter([q('BRL', 5.6784), q('EUR', 0.93399, { date: '2026-12-21' })]);
+  assert.equal(r.USD, 5.6784);
+  assert.ok(Math.abs(r.EUR - 6.07972) < 1e-4, String(r.EUR));
+  assert.equal(r.date, '2026-12-21');
+  const eur = q('EUR', 0.9);
+  for (const bad of [null, undefined, '', {}, [], [null], { message: 'not found' }, [eur], [q('BRL', 5.6)], [q('BRL', 5.6), q('EUR', 0)], [q('BRL', 0), eur], [q('BRL', -5), q('EUR', -0.9)], [q('BRL', 100), eur], [q('BRL', 90), eur], [q('BRL', 5.6, { base: 'EUR' }), eur], [q('BRL', 5.6, { date: undefined }), eur], [q('BRL', 5.6, { date: '2026-02-30' }), eur]]) {
+    assert.equal(C.parseFrankfurter(bad), null, JSON.stringify(bad));
+  }
+});

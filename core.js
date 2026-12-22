@@ -225,6 +225,24 @@
     }
     function toBRL(amount, currency, rates) { return currency === 'BRL' ? amount : amount * (rates[currency] || 0); }
 
+    /* ── Exchange rates: API answer → {USD, EUR, date} in BRL, or null when unusable ── */
+    function validRates(usd, eur, date) {
+        return usd > 0 && usd < 100 && eur > 0 && eur < 100 ? { USD: usd, EUR: eur, date: date } : null;
+    }
+    function parseAwesome(d) {
+        return validRates(parseFloat(d && d.USDBRL && d.USDBRL.ask), parseFloat(d && d.EURBRL && d.EURBRL.ask), null);
+    }
+    /* The rate is daily, so the quote's own date is required: without it the
+       page couldn't say how old the rate is. Each quote carries its own; the
+       older one is shown. */
+    function parseFrankfurter(d) {
+        if (!Array.isArray(d)) return null;
+        var of = function (q) { return d.filter(function (x) { return x && x.base === 'USD' && x.quote === q && isISO(x.date); })[0]; };
+        var brl = of('BRL'), eur = of('EUR');
+        if (!brl || !eur) return null;
+        return validRates(parseFloat(brl.rate), parseFloat(brl.rate) / parseFloat(eur.rate), brl.date < eur.date ? brl.date : eur.date);
+    }
+
     /* ── iCalendar (RFC 5545) ── */
     function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
     /* Lines are folded at 75 octets (not characters), never splitting a
@@ -287,7 +305,7 @@
         iso: iso, parse: parse, isISO: isISO, daysIn: daysIn, todayISO: todayISO, addDays: addDays, addMonths: addMonths,
         nextMonthDay: nextMonthDay, prevMonthDay: prevMonthDay, occurrences: occurrences, nextOccurrence: nextOccurrence,
         normalize: normalize, parseImport: parseImport, cleanDomain: cleanDomain, cleanTags: cleanTags, tagList: tagList,
-        monthlyValue: monthlyValue, toBRL: toBRL, toICS: toICS, fold: fold, icsEscape: icsEscape, rrule: rrule,
+        monthlyValue: monthlyValue, toBRL: toBRL, parseAwesome: parseAwesome, parseFrankfurter: parseFrankfurter, toICS: toICS, fold: fold, icsEscape: icsEscape, rrule: rrule,
         withPriceHistory: withPriceHistory, isEncryptedBackup: isEncryptedBackup, encryptBackup: encryptBackup, decryptBackup: decryptBackup
     };
 })(typeof window !== 'undefined' ? window : globalThis);

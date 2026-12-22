@@ -8,6 +8,7 @@
     var KEY = 'subsData', RATE_KEY = 'subsRates', EXPORT_KEY = 'subsLastExport', BACKUP_KEY = 'subsBackup';
     var FALLBACK_RATES = { BRL: 1, USD: 5.5, EUR: 6 };
     var RATE_URL = 'https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL';
+    var RATE_URL_2 = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=BRL,EUR';
 
     var T = {
         pt: {
@@ -81,7 +82,7 @@
         }
     }
     var subs = load();
-    var rates = FALLBACK_RATES, ratesAt = null, ratesSource = 'fallback';
+    var rates = FALLBACK_RATES, ratesAt = null, ratesDate = null, ratesSource = 'fallback';
     var calCursor = (function () { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1 }; })();
 
     function persist() { store.set(KEY, JSON.stringify(subs)); }
@@ -106,7 +107,7 @@
     function loadCachedRates() {
         try {
             var c = JSON.parse(store.get(RATE_KEY) || 'null');
-            if (c && c.USD > 0 && c.EUR > 0) { rates = { BRL: 1, USD: c.USD, EUR: c.EUR }; ratesAt = c.at; ratesSource = ratesFresh() ? 'live' : 'cached'; }
+            if (c && c.USD > 0 && c.EUR > 0) { rates = { BRL: 1, USD: c.USD, EUR: c.EUR }; ratesAt = c.at; ratesDate = C.isISO(c.date) ? c.date : null; ratesSource = ratesFresh() ? 'live' : 'cached'; }
         } catch (e) { /* keep fallback */ }
     }
     // AwesomeAPI limits anonymous requests per IP: one read per hour is enough.
@@ -114,27 +115,33 @@
         var age = Date.now() - ratesAt;
         return !!ratesAt && age >= 0 && age < 3600000;
     }
-    function fetchRates() {
-        if (ratesFresh()) return renderRates();
+    // The timer also covers reading the body, and each source gets its own.
+    function readRates(url, parse) {
         var ctrl = window.AbortController ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
-        fetch(RATE_URL, { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
+        return fetch(url, { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-            .then(function (d) {
-                var usd = parseFloat(d && d.USDBRL && d.USDBRL.ask), eur = parseFloat(d && d.EURBRL && d.EURBRL.ask);
-                if (!(usd > 0 && usd < 100 && eur > 0 && eur < 100)) throw new Error('bad rate');
-                rates = { BRL: 1, USD: usd, EUR: eur }; ratesAt = Date.now(); ratesSource = 'live';
-                store.set(RATE_KEY, JSON.stringify({ USD: usd, EUR: eur, at: ratesAt }));
+            .then(function (d) { var got = parse(d); if (!got) throw new Error('bad rate'); return got; })
+            .finally(function () { clearTimeout(timer); });
+    }
+    function fetchRates() {
+        if (ratesFresh()) return renderRates();
+        // Over quota, AwesomeAPI answers 429 without CORS headers: fetch() just rejects, so any failure moves on.
+        readRates(RATE_URL, C.parseAwesome)
+            .catch(function () { return readRates(RATE_URL_2, C.parseFrankfurter); })
+            .then(function (r) {
+                rates = { BRL: 1, USD: r.USD, EUR: r.EUR }; ratesAt = Date.now(); ratesDate = r.date; ratesSource = 'live';
+                store.set(RATE_KEY, JSON.stringify({ USD: r.USD, EUR: r.EUR, at: ratesAt, date: r.date || undefined }));
                 render();
             })
-            .catch(function () { renderRates(); })
-            .then(function () { clearTimeout(timer); });
+            .catch(function () { renderRates(); });
     }
     function renderRates() {
         var f = function (v) { return v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-        var src = ratesSource === 'live' ? t('rates_live') + ' ' + new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(ratesAt))
-            : ratesSource === 'cached' ? t('rates_cached') + ' ' + new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(new Date(ratesAt))
-            : t('rates_fallback');
+        // A daily quote shows its own day: the time we fetched it would make it look fresher than it is.
+        var src = ratesSource === 'fallback' ? t('rates_fallback')
+            : t(ratesSource === 'live' ? 'rates_live' : 'rates_cached') + ' ' + (ratesDate ? dateLabel(ratesDate)
+                : new Intl.DateTimeFormat(locale(), ratesSource === 'live' ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(new Date(ratesAt)));
         $('rates').textContent = 'USD/BRL ' + f(rates.USD) + ' · EUR/BRL ' + f(rates.EUR) + ' · ' + src;
     }
 
