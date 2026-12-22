@@ -232,12 +232,15 @@
     function parseAwesome(d) {
         return validRates(parseFloat(d && d.USDBRL && d.USDBRL.ask), parseFloat(d && d.EURBRL && d.EURBRL.ask), null);
     }
-    /* The ECB publishes once per business day, so the quote's own date is
-       required: without it the page couldn't say how old the rate is. */
+    /* The rate is daily, so the quote's own date is required: without it the
+       page couldn't say how old the rate is. Each quote carries its own; the
+       older one is shown. */
     function parseFrankfurter(d) {
-        var r = d && d.base === 'USD' && d.amount === 1 && d.rates;
-        if (!r || !isISO(d.date)) return null;
-        return validRates(parseFloat(r.BRL), parseFloat(r.BRL) / parseFloat(r.EUR), d.date);
+        if (!Array.isArray(d)) return null;
+        var of = function (q) { return d.filter(function (x) { return x && x.base === 'USD' && x.quote === q && isISO(x.date); })[0]; };
+        var brl = of('BRL'), eur = of('EUR');
+        if (!brl || !eur) return null;
+        return validRates(parseFloat(brl.rate), parseFloat(brl.rate) / parseFloat(eur.rate), brl.date < eur.date ? brl.date : eur.date);
     }
 
     /* ── iCalendar (RFC 5545) ── */

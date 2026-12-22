@@ -8,7 +8,7 @@
     var KEY = 'subsData', RATE_KEY = 'subsRates', EXPORT_KEY = 'subsLastExport', BACKUP_KEY = 'subsBackup';
     var FALLBACK_RATES = { BRL: 1, USD: 5.5, EUR: 6 };
     var RATE_URL = 'https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL';
-    var RATE_URL_2 = 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR';
+    var RATE_URL_2 = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=BRL,EUR';
 
     var T = {
         pt: {
