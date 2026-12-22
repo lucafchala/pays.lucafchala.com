@@ -106,10 +106,16 @@
     function loadCachedRates() {
         try {
             var c = JSON.parse(store.get(RATE_KEY) || 'null');
-            if (c && c.USD > 0 && c.EUR > 0) { rates = { BRL: 1, USD: c.USD, EUR: c.EUR }; ratesAt = c.at; ratesSource = 'cached'; }
+            if (c && c.USD > 0 && c.EUR > 0) { rates = { BRL: 1, USD: c.USD, EUR: c.EUR }; ratesAt = c.at; ratesSource = ratesFresh() ? 'live' : 'cached'; }
         } catch (e) { /* keep fallback */ }
     }
+    // AwesomeAPI limits anonymous requests per IP: one read per hour is enough.
+    function ratesFresh() {
+        var age = Date.now() - ratesAt;
+        return !!ratesAt && age >= 0 && age < 3600000;
+    }
     function fetchRates() {
+        if (ratesFresh()) return renderRates();
         var ctrl = window.AbortController ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
         fetch(RATE_URL, { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
