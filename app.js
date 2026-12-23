@@ -77,7 +77,13 @@
         if (!raw) return [];
         try {
             var data = JSON.parse(raw);
-            return Array.isArray(data) ? data.filter(function (r) { return r && r.name; }).map(function (r) { return C.normalize(r); }) : [];
+            if (!Array.isArray(data)) return [];
+            var named = data.filter(function (r) { return r && r.name; });
+            var list = named.map(function (r) { return C.normalize(r); });
+            /* A v1 record gets its `renews` from today's date. Unsaved, a yearly
+               one would move to the current month on every visit. */
+            if (named.some(function (r) { return !r.renews; })) store.set(KEY, JSON.stringify(list));
+            return list;
         } catch (e) {
             store.set(KEY + '.corrupt', raw);
             return [];
@@ -464,9 +470,11 @@
                 [{ label: t('cancel'), value: null }, { label: t('merge'), value: 'merge' }, { label: t('replace'), value: 'replace', primary: true }])
                 .then(function (mode) {
                     if (!mode) return;
+                    var before = subs;
                     if (mode === 'replace') { store.set(BACKUP_KEY, JSON.stringify(subs)); subs = res.items; }
                     else res.items.forEach(function (n) { var i = subs.map(function (s) { return s.id; }).indexOf(n.id); if (i === -1) subs.push(n); else subs[i] = n; });
-                    persist(); render(); toast(t('imported'));
+                    persist(); render();
+                    toast(t('imported'), mode === 'replace' ? { label: t('undo'), run: function () { subs = before; persist(); render(); } } : null);
                 });
         });
     }
