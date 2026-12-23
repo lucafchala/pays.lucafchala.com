@@ -26,14 +26,14 @@
             f_pass: 'Senha', f_pass2: 'Repita a senha', enc_short: 'Use pelo menos 10 caracteres.', enc_mismatch: 'As senhas não conferem.', enc_go: 'exportar', enc_done: 'Backup criptografado exportado.',
             dec_intro: 'Este arquivo é um backup criptografado. Digite a senha usada na exportação.', dec_go: 'abrir', dec_bad: 'Senha errada ou arquivo danificado.', dec_file: 'Arquivo de backup ilegível.', working: 'processando…',
             price_history: 'Preços anteriores', until: 'até',
-            export_json: 'exportar JSON', import_json: 'importar JSON', export_ics: 'exportar calendário (.ics)', export_now: 'exportar agora',
+            data: 'Dados', export_json: 'exportar JSON', import_json: 'importar JSON', export_ics: 'exportar calendário (.ics)', export_now: 'exportar agora',
             backup_nag: 'Os dados ficam só neste navegador — exporte um backup de vez em quando.',
             err_name: 'Informe o nome.', err_price: 'Informe um valor válido.', err_date: 'Informe a data da próxima cobrança.',
             removed: 'Removida:', imported: 'Importado.', import_title: 'Importar JSON', import_bad: 'Arquivo inválido — esperava uma lista de assinaturas.',
             import_summary: function (n, u, e) { return n + ' nova(s), ' + u + ' atualizada(s)' + (e ? ', ' + e + ' ignorada(s) (sem nome)' : '') + '.'; },
             merge: 'mesclar', replace: 'substituir tudo', replace_note: 'Substituir guarda uma cópia dos dados atuais como backup local.',
             rates_live: 'cotação', rates_cached: 'cotação salva de', rates_fallback: 'cotação padrão (offline)',
-            per_month: '/mês', of_total: 'do total', untagged: 'sem tag', by_currency: 'Por moeda', in_days: function (n) { return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias'; },
+            per_month: '/mês', untagged: 'sem tag', by_currency: 'Por moeda', in_days: function (n) { return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias'; },
             ics_prefix: 'Cobrança: ', cal_name: 'Assinaturas', weekdays: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
         },
         en: {
@@ -51,14 +51,14 @@
             f_pass: 'Passphrase', f_pass2: 'Repeat the passphrase', enc_short: 'Use at least 10 characters.', enc_mismatch: 'The passphrases don\'t match.', enc_go: 'export', enc_done: 'Encrypted backup exported.',
             dec_intro: 'This file is an encrypted backup. Enter the passphrase used to export it.', dec_go: 'open', dec_bad: 'Wrong passphrase or damaged file.', dec_file: 'Unreadable backup file.', working: 'working…',
             price_history: 'Previous prices', until: 'until',
-            export_json: 'export JSON', import_json: 'import JSON', export_ics: 'export calendar (.ics)', export_now: 'export now',
+            data: 'Data', export_json: 'export JSON', import_json: 'import JSON', export_ics: 'export calendar (.ics)', export_now: 'export now',
             backup_nag: 'Data lives only in this browser — export a backup now and then.',
             err_name: 'Enter a name.', err_price: 'Enter a valid price.', err_date: 'Enter the next charge date.',
             removed: 'Removed:', imported: 'Imported.', import_title: 'Import JSON', import_bad: 'Invalid file — expected a list of subscriptions.',
             import_summary: function (n, u, e) { return n + ' new, ' + u + ' updated' + (e ? ', ' + e + ' skipped (no name)' : '') + '.'; },
             merge: 'merge', replace: 'replace all', replace_note: 'Replacing keeps a copy of the current data as a local backup.',
             rates_live: 'rate', rates_cached: 'saved rate from', rates_fallback: 'default rate (offline)',
-            per_month: '/mo', of_total: 'of total', untagged: 'untagged', by_currency: 'By currency', in_days: function (n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; },
+            per_month: '/mo', untagged: 'untagged', by_currency: 'By currency', in_days: function (n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; },
             ics_prefix: 'Charge: ', cal_name: 'Subscriptions', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
         }
     };
@@ -352,9 +352,10 @@
         if (!C.isISO(renews)) { showError(t('err_date')); $('sub-renews').focus(); return; }
         var id = $('sub-id').value;
         var prev = id ? subs.filter(function (s) { return s.id === id; })[0] : null;
+        var anchor = C.keepAnchor(prev, renews, $('sub-cycle').value);
         var rec = C.normalize({
             id: id || undefined, name: name, domain: $('sub-domain').value, price: price, currency: $('sub-currency').value, cycle: $('sub-cycle').value,
-            renews: renews, day: prev && prev.renews === renews ? prev.day : undefined, status: $('sub-status').value, tags: $('sub-tags').value, notes: $('sub-notes').value
+            renews: anchor.renews, day: anchor.day, status: $('sub-status').value, tags: $('sub-tags').value, notes: $('sub-notes').value
         });
         if (prev) { rec = C.withPriceHistory(prev, rec, C.todayISO()); subs[subs.indexOf(prev)] = rec; } else subs.push(rec);
         var ok = persist();
