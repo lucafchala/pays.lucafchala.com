@@ -69,7 +69,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** â€
 | `status` | `active` \| `paused` \| `cancelled` (added in v2) |
 | `priceHistory` | Optional, only present once a price changed: `[{ date, price, currency }]`, each a price in effect **until** `date` (max 50) |
 
-**Migration:** v1 records (no `renews`, price sometimes a string) are upgraded when loaded. `renews` becomes the most recent charge on `day`, so this month's bill still shows. Other keys: `subsRates` (last good exchange rates, with the quote's date when it is a daily one), `subsLastExport`, `subsBackup` (data before the last "replace all" import), `theme` / `lang`.
+**Migration:** v1 records (no `renews`, price sometimes a string) are upgraded when loaded. `renews` becomes the most recent charge on `day`, so this month's bill still shows. Other keys: `subsRates` (last good exchange rates, with the quote's date when it is a daily one), `subsLastExport`, `subsBackup` (data before the last "replace all" import; the page has no button for it, copy the value from the browser's storage and import it as JSON), `theme` / `lang`.
 
 ## Architecture
 

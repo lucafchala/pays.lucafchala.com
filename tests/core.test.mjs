@@ -150,3 +150,19 @@ test('Frankfurter answer: EUR/BRL is the cross rate, and the older quote date is
     assert.equal(C.parseFrankfurter(bad), null, JSON.stringify(bad));
   }
 });
+
+test('saving an edit without touching the date keeps the billing day and the past charges', () => {
+  const s = C.normalize({ name: 'x', price: 1, renews: '2026-10-31' });
+  const next = C.nextOccurrence(s, '2026-11-10');
+  assert.equal(next, '2026-11-30');
+  assert.deepEqual(plain(C.keepAnchor(s, next, 'monthly', '2026-11-10')), { renews: '2026-10-31', day: 31 });
+  assert.deepEqual(plain(C.keepAnchor(s, '2026-11-29', 'monthly', '2026-11-10')), { renews: '2026-11-29' });
+  assert.deepEqual(plain(C.keepAnchor(s, next, 'yearly', '2026-11-10')), { renews: next });
+  assert.deepEqual(plain(C.keepAnchor(null, next, 'monthly', '2026-11-10')), { renews: next });
+});
+
+test('.ics: a yearly charge on Feb 29 repeats every year, and a lone CR is escaped', () => {
+  const ics = C.toICS([C.normalize({ name: 'a\rX-EVIL:1', price: 1, cycle: 'yearly', renews: '2028-02-29' })], { today: '2028-01-01' });
+  assert.match(ics, /RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1/);
+  assert.doesNotMatch(ics, /\r(?!\n)/);
+});

@@ -134,6 +134,14 @@
         return out;
     }
 
+    /* The form shows the NEXT charge, already cut to the month's length (31 → 30).
+       Saved untouched, it must not become the new billing day: keep the original
+       anchor, which also keeps past charges on the calendar. */
+    function keepAnchor(prev, renews, cycle, today) {
+        var same = prev && (prev.renews === renews || (prev.cycle === cycle && nextOccurrence(prev, today || todayISO()) === renews));
+        return same ? { renews: prev.renews, day: prev.day } : { renews: renews, day: undefined };
+    }
+
     /* A hand-edited or foreign import can carry an object or array here;
        String() would turn it into the literal "[object Object]". */
     function text(v) {
@@ -244,7 +252,7 @@
     }
 
     /* ── iCalendar (RFC 5545) ── */
-    function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+    function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n'); }
     /* Lines are folded at 75 octets (not characters), never splitting a
        UTF-8 sequence. */
     var enc = new TextEncoder();
@@ -267,7 +275,8 @@
     }
     function rrule(s) {
         if (s.cycle === 'weekly') return 'FREQ=WEEKLY';
-        if (s.cycle === 'yearly') return 'FREQ=YEARLY';
+        /* Feb 29 alone would only repeat in leap years. */
+        if (s.cycle === 'yearly') return s.day > 28 && parse(s.renews).m === 2 ? 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1' : 'FREQ=YEARLY';
         /* Day 29–31 would be skipped in shorter months; the set trick bills on
            the last day that exists instead (e.g. 31 → Feb 28/29, Apr 30). */
         if (s.day > 28) {
@@ -303,7 +312,7 @@
     root.SubsCore = {
         CURRENCIES: CURRENCIES, CYCLES: CYCLES, STATUSES: STATUSES,
         iso: iso, parse: parse, isISO: isISO, daysIn: daysIn, todayISO: todayISO, addDays: addDays, addMonths: addMonths,
-        nextMonthDay: nextMonthDay, prevMonthDay: prevMonthDay, occurrences: occurrences, nextOccurrence: nextOccurrence,
+        nextMonthDay: nextMonthDay, prevMonthDay: prevMonthDay, occurrences: occurrences, nextOccurrence: nextOccurrence, keepAnchor: keepAnchor,
         normalize: normalize, parseImport: parseImport, cleanDomain: cleanDomain, cleanTags: cleanTags, tagList: tagList,
         monthlyValue: monthlyValue, toBRL: toBRL, parseAwesome: parseAwesome, parseFrankfurter: parseFrankfurter, toICS: toICS, fold: fold, icsEscape: icsEscape, rrule: rrule,
         withPriceHistory: withPriceHistory, isEncryptedBackup: isEncryptedBackup, encryptBackup: encryptBackup, decryptBackup: decryptBackup
