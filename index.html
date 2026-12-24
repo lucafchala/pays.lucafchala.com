@@ -12,8 +12,10 @@
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/style.css">
     <script data-cfasync="false" src="/theme.js"></script>
-    <script data-cfasync="false" src="/core.js" defer></script>
-    <script data-cfasync="false" src="/app.js" defer></script>
+    <!-- blocking="render": a primeira pintura espera estes dois. Sem isso a página
+         aparecia em português e com o calendário vazio, e depois pulava. -->
+    <script data-cfasync="false" src="/core.js" defer blocking="render"></script>
+    <script data-cfasync="false" src="/app.js" defer blocking="render"></script>
 </head>
 <body>
     <a class="skip" href="#main" data-i18n="skip">Pular para o conteúdo</a>
