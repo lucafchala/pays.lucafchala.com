@@ -83,7 +83,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** â€
 | `style.css` | Styles (no inline styles anywhere) |
 | `manifest.json`, `icon.svg` | PWA manifest and icon |
 | `_headers` | Security headers (below) |
-| `robots.txt` | `Disallow: /`, plus `noindex`: personal tool, nothing to index |
+| `robots.txt` | Crawling allowed on purpose: the page stays out of search by its `noindex` (header and meta tag), which a blocked crawler would never read |
 | `tests/core.test.mjs` | `node --test` suite |
 | `functions/`, `_routes.json`, `destaque.css`, `tests/destaque.test.mjs` | Album launch notice (last section) |
 
