@@ -12,6 +12,7 @@
 
     var T = {
         pt: {
+            by: 'Site de', privacy: 'Privacidade',
             skip: 'Pular para o conteúdo', prefs: 'Preferências', theme: 'Alternar tema', tagline: 'assinaturas · custos recorrentes', summary: 'Resumo',
             monthly: 'Total mensal', yearly: 'Total anual', active: 'Ativas', next: 'Próxima renovação', none: 'nenhuma',
             upcoming_rule: 'PRÓXIMOS 30 DIAS', calendar_rule: 'CALENDÁRIO', breakdown_rule: 'POR CATEGORIA', add_rule: 'NOVA ASSINATURA', edit_rule: 'EDITAR ASSINATURA', list_rule: 'ASSINATURAS',
@@ -37,6 +38,7 @@
             ics_prefix: 'Cobrança: ', cal_name: 'Assinaturas', weekdays: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
         },
         en: {
+            by: 'Site by', privacy: 'Privacy',
             skip: 'Skip to content', prefs: 'Preferences', theme: 'Toggle theme', tagline: 'subscriptions · recurring costs', summary: 'Summary',
             monthly: 'Monthly total', yearly: 'Yearly total', active: 'Active', next: 'Next renewal', none: 'none',
             upcoming_rule: 'NEXT 30 DAYS', calendar_rule: 'CALENDAR', breakdown_rule: 'BY CATEGORY', add_rule: 'NEW SUBSCRIPTION', edit_rule: 'EDIT SUBSCRIPTION', list_rule: 'SUBSCRIPTIONS',
