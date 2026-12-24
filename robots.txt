@@ -1,5 +1,10 @@
 # robots.txt — pays.lucafchala.com
 # A personal tool whose data lives only in the visitor's browser; nothing to index.
+#
+# The page stays out of search by its own noindex (X-Robots-Tag in _headers and
+# the robots meta tag), so crawling must stay allowed: a crawler blocked here
+# never reads the noindex, and the bare address can still show up in results.
+# https://developers.google.com/search/docs/crawling-indexing/block-indexing
 
 User-agent: *
-Disallow: /
+Allow: /
