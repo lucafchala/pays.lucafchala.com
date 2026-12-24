@@ -76,6 +76,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** �
 | File | Role |
 |---|---|
 | `index.html` | Markup only |
+| `404.html` | Wrong address, with a real 404. Without it, Cloudflare Pages answers the homepage with a 200 |
 | `core.js` | Pure logic — dates and recurrences, normalisation/migration, import parsing, money, exchange-rate answers, `.ics` — no DOM; unit-tested under Node |
 | `app.js` | UI: rendering, form, dialogs, toasts, rates, import/export |
 | `theme.js` | Theme + language bootstrap shared across the ecosystem (`lf_theme` / `lf_lang` cookies) |
