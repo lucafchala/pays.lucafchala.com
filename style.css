@@ -175,3 +175,9 @@ dialog .field-error { margin-top: 8px; }
 /* 404.html */
 .link-404 { color: var(--accent); }
 .en-404 { color: var(--muted); margin-top: 10px; }
+
+/* On paper the browser drops the background, and the light text of the dark theme came out pale grey. */
+@media print {
+    :root, [data-theme="light"] { --bg: #fff; --ctrl-bg: #fff; --text: #000; --muted: #444; --accent: #6a4818; --accent-dim: #999; --danger: #a8321f; --border: #ccc; --border-strong: #999; color-scheme: light; }
+    .controls, .skip, .new-sub, #form-rule, .form-section, button { display: none !important; }
+}

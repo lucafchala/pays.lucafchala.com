@@ -80,7 +80,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** �
 | `core.js` | Pure logic — dates and recurrences, normalisation/migration, import parsing, money, exchange-rate answers, `.ics` — no DOM; unit-tested under Node |
 | `app.js` | UI: rendering, form, dialogs, toasts, rates, import/export |
 | `theme.js` | Theme + language bootstrap shared across the ecosystem (`lf_theme` / `lf_lang` cookies). A page that returns without reloading (Back button, a tab left open) reads the cookies again. Identical copy in keys and paste; tested in keys |
-| `style.css` | Styles (no inline styles anywhere) |
+| `style.css` | Styles (no inline styles anywhere). On paper: black on white in both themes, without the form and the buttons |
 | `manifest.json`, `icon.svg` | PWA manifest and icon |
 | `_headers` | Security headers (below) |
 | `robots.txt` | Crawling allowed on purpose: the page stays out of search by its `noindex` (header and meta tag), which a blocked crawler would never read |
