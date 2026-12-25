@@ -39,7 +39,8 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
   - nags for a backup when there's data and no export in 30 days;
   - says so when the browser refuses to save (quota full, storage blocked), instead of losing the data on close;
   - keeps corrupt stored data aside instead of crashing;
-  - picks up changes made in another tab (`storage` event) instead of overwriting them.
+  - picks up changes made in another tab (`storage` event) instead of overwriting them. Safari and Firefox skip that event for a page restored by the Back button, so the page reads the data again on the way back;
+  - catches up when it comes back after hours: the day, the countdowns, the calendar month and the exchange rate (`comeBack` in `app.js`).
 - PT/EN and dark/light, shared with every `*.lucafchala.com` site.
 
 ## Data

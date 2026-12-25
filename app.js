@@ -513,6 +513,23 @@
     $('dialog').addEventListener('click', function (e) { if (e.target === $('dialog')) $('dialog').close(); });
     /* Another tab changed the data: pick it up instead of overwriting it later. */
     window.addEventListener('storage', function (e) { if (e.key === KEY) { subs = load(); render(); } });
+    /* The page can come back as it was, hours or days later: a tab left open, or the
+       Back button. "Today", the countdowns and the rate are old by then. In Safari and
+       Firefox the Back button also skips the storage event above, and editing from
+       there would undo what the other tab saved. */
+    var shownDay = C.todayISO();
+    function comeBack(fromCache) {
+        var today = C.todayISO();
+        if (fromCache) subs = load();
+        if (fromCache || today !== shownDay) {
+            if (C.iso(calCursor.y, calCursor.m, 1).slice(0, 7) === shownDay.slice(0, 7)) calCursor = C.parse(today);
+            shownDay = today;
+            render();
+        }
+        fetchRates();
+    }
+    window.addEventListener('pageshow', function (e) { if (e.persisted) comeBack(true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) comeBack(false); });
 
     P.wire(T);
     P.onLang(render);
