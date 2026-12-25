@@ -79,7 +79,7 @@ Stored in the browser's `localStorage` under `subsData`, as a **plain array** �
 | `404.html` | Wrong address, with a real 404. Without it, Cloudflare Pages answers the homepage with a 200 |
 | `core.js` | Pure logic — dates and recurrences, normalisation/migration, import parsing, money, exchange-rate answers, `.ics` — no DOM; unit-tested under Node |
 | `app.js` | UI: rendering, form, dialogs, toasts, rates, import/export |
-| `theme.js` | Theme + language bootstrap shared across the ecosystem (`lf_theme` / `lf_lang` cookies) |
+| `theme.js` | Theme + language bootstrap shared across the ecosystem (`lf_theme` / `lf_lang` cookies). A page that returns without reloading (Back button, a tab left open) reads the cookies again. Identical copy in keys and paste; tested in keys |
 | `style.css` | Styles (no inline styles anywhere) |
 | `manifest.json`, `icon.svg` | PWA manifest and icon |
 | `_headers` | Security headers (below) |
