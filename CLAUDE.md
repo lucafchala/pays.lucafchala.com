@@ -17,6 +17,7 @@ Client-side subscription tracker. No backend; data lives in the browser's `local
 - **Every `<script>` has `data-cfasync="false"`.**
 - **Keep `<h1 class="name">subs</h1>` exactly** — status.lucafchala.com looks for `subs`.
 - **Nothing moves after the first paint:** `core.js` and `app.js` carry `blocking="render"`, so the browser paints once, already in the right language and with the calendar shown or hidden. It only works in `<head>`; browsers that don't know it ignore it. The exchange-rate line has its height reserved (`.rates { min-height }`).
+- **Fields are 16 px on touch screens** (`@media (pointer: coarse)` in `style.css`): with smaller text, Safari on the iPhone zooms the page in when one is tapped. `tests/campos.test.mjs` pins it.
 - **Strings** go in the `T.pt` / `T.en` objects in `app.js`. Static elements use `data-i18n` / `data-i18n-attr`.
 
 ## Album launch notice
