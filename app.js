@@ -29,6 +29,7 @@
             price_history: 'Preços anteriores', until: 'até',
             data: 'Dados', export_json: 'exportar JSON', import_json: 'importar JSON', export_ics: 'exportar calendário (.ics)', export_now: 'exportar agora',
             backup_nag: 'Os dados ficam só neste navegador — exporte um backup de vez em quando.',
+            backup_nag_7: 'Este navegador apaga os dados se você passar 7 dias sem abrir a página. Guarde um backup.',
             err_name: 'Informe o nome.', err_price: 'Informe um valor válido.', err_date: 'Informe a data da próxima cobrança.',
             removed: 'Removida:', imported: 'Importado.', import_title: 'Importar JSON', import_bad: 'Arquivo inválido — esperava uma lista de assinaturas.',
             import_summary: function (n, u, e) { return n + ' nova(s), ' + u + ' atualizada(s)' + (e ? ', ' + e + ' ignorada(s) (sem nome)' : '') + '.'; },
@@ -55,6 +56,7 @@
             price_history: 'Previous prices', until: 'until',
             data: 'Data', export_json: 'export JSON', import_json: 'import JSON', export_ics: 'export calendar (.ics)', export_now: 'export now',
             backup_nag: 'Data lives only in this browser — export a backup now and then.',
+            backup_nag_7: 'This browser erases the data if you go 7 days without opening the page. Keep a backup.',
             err_name: 'Enter a name.', err_price: 'Enter a valid price.', err_date: 'Enter the next charge date.',
             removed: 'Removed:', imported: 'Imported.', import_title: 'Import JSON', import_bad: 'Invalid file — expected a list of subscriptions.',
             import_summary: function (n, u, e) { return n + ' new, ' + u + ' updated' + (e ? ', ' + e + ' skipped (no name)' : '') + '.'; },
@@ -64,6 +66,12 @@
             ics_prefix: 'Charge: ', cal_name: 'Subscriptions', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
         }
     };
+
+    /* Safari, and every browser on the iPhone, erases a site's data after 7 days of
+       use without opening it, unless it's on the Home Screen. Only that engine has
+       GestureEvent. There the reminder says so, and comes back every 7 days. */
+    var ERASES = 'GestureEvent' in window && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+    if (ERASES) ['pt', 'en'].forEach(function (l) { T[l].backup_nag = T[l].backup_nag_7; });
 
     function t(k) { var v = T[P.lang][k]; return v != null ? v : T.pt[k]; }
     function $(id) { return document.getElementById(id); }
@@ -319,7 +327,7 @@
 
     function renderBackupNag() {
         var last = parseInt(store.get(EXPORT_KEY) || '0', 10);
-        $('backup-banner').hidden = !subs.length || Date.now() - last < 30 * 864e5;
+        $('backup-banner').hidden = !subs.length || Date.now() - last < (ERASES ? 7 : 30) * 864e5;
     }
 
     function render() {

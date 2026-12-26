@@ -36,7 +36,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 - **Price history:** editing a plan's price records the old one with the date it changed (`priceHistory`). The edit form lists previous prices.
 - **Safety net:**
   - asks the browser for persistent storage;
-  - nags for a backup when there's data and no export in 30 days;
+  - nags for a backup when there's data and no export in 30 days. Safari, and every browser on the iPhone, erases a site's data after 7 days without a visit, so there the reminder says so and comes back every 7 days (not when the page is on the Home Screen);
   - says so when the browser refuses to save (quota full, storage blocked), instead of losing the data on close;
   - keeps corrupt stored data aside instead of crashing;
   - picks up changes made in another tab (`storage` event) instead of overwriting them. Safari and Firefox skip that event for a page restored by the Back button, so the page reads the data again on the way back;
